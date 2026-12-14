@@ -1,0 +1,276 @@
+{
+  "name": "Noryva: 16:9 Video to 9:16 Vertical Reels + Translated Captions (Pay-Per-Second)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noryva-video-to-reels",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger (Video URL + Seconds)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://noryva.ai/api/v1/videos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.NORYVA_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"video-reframe\",\n  \"video\": \"{{$json.body.video_url}}\",\n  \"seconds\": {{$json.body.seconds || 60}},\n  \"aspect_ratio\": \"9:16\",\n  \"mode\": \"faces\"\n}",
+        "options": {}
+      },
+      "id": "noryva-reframe-create",
+      "name": "1. Create Vertical Reframe Job (Noryva)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "wait-reframe",
+      "name": "Wait 15s (Reframe)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://noryva.ai/api/v1/videos/{{$node[\"1. Create Vertical Reframe Job (Noryva)\"].json.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.NORYVA_API_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "poll-reframe",
+      "name": "2. Poll Reframe Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.status}}",
+              "operation": "equals",
+              "value2": "completed"
+            }
+          ]
+        }
+      },
+      "id": "check-reframe-done",
+      "name": "Reframe Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://noryva.ai/api/v1/videos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.NORYVA_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"video-captions\",\n  \"video\": \"{{$node[\"Webhook Trigger (Video URL + Seconds)\"].json.body.video_url}}\",\n  \"seconds\": {{$node[\"Webhook Trigger (Video URL + Seconds)\"].json.body.seconds || 60}},\n  \"language\": \"auto\",\n  \"translate_to\": \"{{$node[\"Webhook Trigger (Video URL + Seconds)\"].json.body.translate_to || \"en\"}}\",\n  \"format\": \"srt\"\n}",
+        "options": {}
+      },
+      "id": "noryva-captions-create",
+      "name": "3. Generate Translated SRT Captions (Noryva)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "wait-captions",
+      "name": "Wait 10s (Captions)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1720,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://noryva.ai/api/v1/videos/{{$node[\"3. Generate Translated SRT Captions (Noryva)\"].json.id}}/content",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.NORYVA_API_KEY}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "download-srt",
+      "name": "4. Download Translated SRT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1960,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Video URL + Seconds)": {
+      "main": [
+        [
+          {
+            "node": "1. Create Vertical Reframe Job (Noryva)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Create Vertical Reframe Job (Noryva)": {
+      "main": [
+        [
+          {
+            "node": "Wait 15s (Reframe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15s (Reframe)": {
+      "main": [
+        [
+          {
+            "node": "2. Poll Reframe Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Poll Reframe Status": {
+      "main": [
+        [
+          {
+            "node": "Reframe Completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reframe Completed?": {
+      "main": [
+        [
+          {
+            "node": "3. Generate Translated SRT Captions (Noryva)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 15s (Reframe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Generate Translated SRT Captions (Noryva)": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s (Captions)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (Captions)": {
+      "main": [
+        [
+          {
+            "node": "4. Download Translated SRT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
