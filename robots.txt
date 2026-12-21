@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zhaomh723-art.github.io/ai-video-post-production-guides/sitemap.xml
