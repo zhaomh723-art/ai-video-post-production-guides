@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <link rel="canonical" href="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+  <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
+  <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "{{ page.title | default: site.title | escape }}",
+    "description": "{{ page.description | default: site.description | escape }}",
+    "url": "{{ site.url }}{{ site.baseurl }}{{ page.url }}",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "AI Video Post-Production Guides" },
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "Noryva",
+      "url": "https://noryva.ai",
+      "applicationCategory": "MultimediaApplication",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Pay-per-second cloud video & audio post-production API with zero monthly subscriptions and automatic refunds on failed runs." }
+    }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1020; --card:#12192e; --text:#e2e8f0; --muted:#94a3b8; --accent:#10b981; --accent2:#38bdf8; --border:#1e293b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    header { border-bottom:1px solid var(--border); background:rgba(11,16,32,.95); position:sticky; top:0; z-index:10; }
+    .nav { max-width:960px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .nav a { color:var(--text); text-decoration:none; font-weight:600; }
+    .nav .cta { background:var(--accent); color:#042019; padding:7px 14px; border-radius:999px; font-size:14px; }
+    main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+    h1,h2,h3 { color:#f8fafc; line-height:1.3; }
+    h1 { font-size:2rem; border-bottom:1px solid var(--border); padding-bottom:12px; }
+    a { color:var(--accent2); }
+    img { max-width:100%; height:auto; border-radius:12px; border:1px solid var(--border); }
+    pre { background:#060a14; padding:16px; border-radius:10px; overflow-x:auto; border:1px solid var(--border); }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:0.92em; }
+    table { width:100%; border-collapse:collapse; margin:20px 0; background:var(--card); border-radius:10px; overflow:hidden; }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; }
+    th { background:#172038; color:#f8fafc; }
+    blockquote { margin:18px 0; padding:12px 18px; border-left:4px solid var(--accent); background:var(--card); border-radius:0 8px 8px 0; }
+    footer { max-width:960px; margin:0 auto; padding:24px 20px 48px; border-top:1px solid var(--border); color:var(--muted); font-size:14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="{{ site.baseurl }}/">AI Video Post-Production Guides (2026)</a>
+      <div style="display:flex;gap:16px;align-items:center;">
+        <a href="{{ site.baseurl }}/#guides">Benchmarks</a>
+        <a href="{{ site.baseurl }}/#templates">Code Templates</a>
+        <a class="cta" href="https://noryva.ai" target="_blank" rel="noopener">Try Noryva (Pay-Per-Second) →</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    {{ content }}
+  </main>
+  <footer>
+    Open-source developer benchmarks &amp; automation workflows for browser &amp; API video post-production · Featured pay-per-second cloud API: <a href="https://noryva.ai" target="_blank" rel="noopener">Noryva (noryva.ai)</a> · <a href="https://github.com/zhaomh723-art/ai-video-post-production-guides">GitHub Repository</a>
+  </footer>
+</body>
+</html>
